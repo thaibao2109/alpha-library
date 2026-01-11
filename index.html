@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BoltKeeper PDF</title>
+    <title>Alpha Library</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&display=swap" rel="stylesheet">
@@ -12,111 +12,138 @@
         body { font-family: 'Roboto Condensed', sans-serif; }
         /* Hiệu ứng kim loại */
         .metallic-bg {
-            background: linear-gradient(135deg, #2b323b 0%, #3e4652 100%);
+            background: linear-gradient(145deg, #ffffff 0%, #f3f4f6 100%);
+        }
+        .dark .metallic-bg {
+            background: linear-gradient(145deg, #1f2937 0%, #111827 100%);
         }
         .bolt-hole {
             box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5), 1px 1px 0px rgba(255,255,255,0.1);
         }
         /* Scrollbar đẹp */
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #1a202c; }
-        ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        .dark ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #ff5e15; border-radius: 4px; }
     </style>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
-                        industrial: { 900: '#1a202c', 800: '#2d3748', 700: '#4a5568' },
-                        safety: { orange: '#f97316', yellow: '#ecc94b' },
-                        tech: { blue: '#63b3ed' }
+                        primary: '#01235a',
+                        secondary: '#ff5e15',
                     }
                 }
             }
         }
     </script>
+    <!-- Thêm thư viện PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
 </head>
-<body class="bg-industrial-900 text-gray-300 h-screen flex overflow-hidden">
+<body class="bg-white text-primary h-screen flex overflow-hidden">
 
-    <aside class="w-64 bg-industrial-800 flex flex-col shadow-2xl border-r border-gray-700 z-20">
-        <div class="h-16 flex items-center justify-center border-b border-gray-700 metallic-bg">
-            <h1 class="text-2xl font-bold text-safety-orange tracking-widest">
-                <i class="fas fa-cogs"></i> BOLT<span class="text-white">KEEPER</span>
+    <!-- Overlay cho mobile -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden backdrop-blur-sm transition-opacity"></div>
+
+    <aside id="sidebar" class="w-64 bg-white dark:bg-gray-800 dark:text-gray-300 flex flex-col shadow-2xl border-r border-gray-200 dark:border-gray-700 z-40 fixed md:relative inset-y-0 left-0 transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+        <div class="h-16 flex items-center justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm gap-3">
+            <img src="src/logo.png" alt="Alpha Library" class="h-10 w-auto object-contain hover:scale-105 transition-transform duration-300">
+            <h1 class="text-xl font-bold tracking-widest text-primary dark:text-white">
+                ALPHA<span class="text-secondary">LIBRARY</span>
             </h1>
         </div>
 
         <nav class="flex-1 overflow-y-auto py-4">
-            <div class="px-4 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Sản phẩm</div>
-            <button onclick="filterCategory('All')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-700 hover:text-safety-orange transition active-cat text-safety-orange border-r-4 border-safety-orange">
-                <i class="fas fa-layer-group w-6"></i> Tất cả
+            <div class="px-4 mb-2 text-xs font-bold text-gray-500 dark:text-gray-200 uppercase tracking-wider">Sản phẩm</div>
+            <button onclick="filterCategory('All')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-secondary transition active-cat text-secondary border-r-4 border-secondary">
+                <i class="fas fa-layer-group w-6"></i> Thư Viện
             </button>
-            <button onclick="filterCategory('Washer')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-700 hover:text-safety-orange transition border-r-4 border-transparent">
+            <button onclick="filterCategory('Washer');showSection('pdf');" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-secondary transition border-r-4 border-transparent">
                 <i class="far fa-circle w-6"></i> Washer (Long đen)
             </button>
-            <button onclick="filterCategory('Bolt')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-700 hover:text-safety-orange transition border-r-4 border-transparent">
+            <button onclick="filterCategory('Bolt');showSection('pdf');" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-secondary transition border-r-4 border-transparent">
                 <i class="fas fa-screwdriver  w-6"></i> Bolt (Bulong)
             </button>
-            <button onclick="filterCategory('Nut')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-700 hover:text-safety-orange transition border-r-4 border-transparent">
+            <button onclick="filterCategory('Nut');showSection('pdf');" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-secondary transition border-r-4 border-transparent">
                 <i class="fas fa-certificate w-6"></i> Nut (Đai ốc)
             </button>
-            <button onclick="filterCategory('Combo')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-700 hover:text-safety-orange transition border-r-4 border-transparent">
+            <button onclick="filterCategory('Combo');showSection('pdf');" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-secondary transition border-r-4 border-transparent">
                 <i class="fas fa-boxes w-6"></i> Combo
             </button>
 
-            <div class="px-4 mt-6 mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Thông số</div>
-            <button onclick="filterCategory('TieuChuan')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-700 hover:text-tech-blue transition border-r-4 border-transparent">
+            <div class="px-4 mt-6 mb-2 text-xs font-bold text-gray-500 dark:text-gray-200 uppercase tracking-wider">Thông số</div>
+            <button onclick="filterCategory('TieuChuan');showSection('pdf');" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-500 transition border-r-4 border-transparent">
                 <i class="fas fa-ruler-combined w-6"></i> Tiêu chuẩn
             </button>
-            <button onclick="filterCategory('LopMa')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-700 hover:text-tech-blue transition border-r-4 border-transparent">
+            <button onclick="filterCategory('LopMa');showSection('pdf');" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-500 transition border-r-4 border-transparent">
                 <i class="fas fa-fill-drip w-6"></i> Lớp mạ
             </button>
-             <button onclick="filterCategory('Merged')" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-700 hover:text-purple-400 transition border-r-4 border-transparent">
+             <button onclick="filterCategory('Merged');showSection('pdf');" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-purple-500 transition border-r-4 border-transparent">
                 <i class="fas fa-copy w-6"></i> File đã gộp
+            </button>
+
+            
+            <div class="px-4 mt-6 mb-2 text-xs font-bold text-gray-500 dark:text-gray-200 uppercase tracking-wider">Chức năng</div>
+
+            <button onclick="openCalculatorModal()" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-secondary transition border-r-4 border-transparent">
+                <i class="fas fa-calculator w-6"></i> Tính khối lượng
+            </button>
+            <button onclick="openConverterModal()" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-secondary transition border-r-4 border-transparent">
+                <i class="fas fa-exchange-alt w-6"></i> Chuyển đổi đơn vị
+            </button>
+            <button onclick="openHardnessModal()" class="cat-btn w-full text-left px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-secondary transition border-r-4 border-transparent">
+                <i class="fas fa-gem w-6"></i> Chuyển đổi độ cứng
             </button>
         </nav>
     </aside>
 
-    <main class="flex-1 flex flex-col relative">
-        <header class="h-16 bg-industrial-800 border-b border-gray-700 flex items-center justify-between px-6 shadow-md">
-            <div class="relative w-96">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
-                    <i class="fas fa-search"></i>
-                </span>
-                <input type="text" id="searchInput" class="w-full bg-industrial-900 text-gray-200 border border-gray-600 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:border-safety-orange focus:ring-1 focus:ring-safety-orange transition bolt-hole" placeholder="Tìm kiếm mã, tên file...">
-            </div>
-
-            <div class="flex items-center space-x-4">
-                <button id="clearSelectionBtn" onclick="clearSelection()" class="hidden text-gray-400 hover:text-white px-3 py-2 text-sm transition">
-                    <i class="fas fa-times"></i> Hủy chọn
-                </button>
-                <button id="mergeBtn" onclick="mergeSelectedFiles()" class="hidden bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded shadow transition flex items-center">
-                    <i class="fas fa-object-group mr-2"></i> Gộp File
-                </button>
-                <button onclick="openUploadModal()" class="bg-safety-orange hover:bg-orange-600 text-white px-4 py-2 rounded shadow transition flex items-center transform hover:scale-105">
-                    <i class="fas fa-cloud-upload-alt mr-2"></i> Tải lên
-                </button>
-            </div>
-        </header>
-
-        <div class="flex-1 overflow-y-auto p-6 bg-industrial-900">
-            <div id="currentFilterLabel" class="text-xl font-bold text-gray-400 mb-4 border-b border-gray-700 pb-2">Tất cả tài liệu</div>
-            
-            <div id="fileGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <main class="flex-1 flex flex-col relative h-screen overflow-hidden">
+    
+        <div id="pdf-view" class="flex flex-col h-full">
+            <header class="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 md:px-6 shadow-sm flex-shrink-0 gap-3">
+                <div class="flex items-center flex-1 min-w-0">
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-white mr-3 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                    <div class="relative w-full md:w-96">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500"><i class="fas fa-search"></i></span>
+                        <input type="text" id="searchInput" class="w-full bg-gray-100 dark:bg-gray-700 text-primary dark:text-white border border-gray-300 dark:border-gray-600 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:border-secondary" placeholder="Tìm kiếm...">
+                    </div>
                 </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleDarkMode()" class="text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-white px-3 py-2 text-xl transition-transform hover:rotate-12" title="Chế độ tối">
+                        <i id="darkModeIcon" class="fas fa-moon"></i>
+                    </button>
+                    <button id="clearSelectionBtn" onclick="clearSelection()" class="hidden text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-white px-3 py-2 text-sm"><i class="fas fa-times"></i> <span class="hidden md:inline ml-1">Hủy chọn</span></button>
+                    <button id="mergeBtn" onclick="mergeSelectedFiles()" class="hidden bg-purple-600 text-white px-4 py-2 rounded shadow"><i class="fas fa-object-group md:mr-2"></i> <span class="hidden md:inline">Gộp File</span></button>
+                    <button onclick="openUploadModal()" class="bg-secondary hover:bg-orange-600 text-white px-4 py-2 rounded shadow"><i class="fas fa-cloud-upload-alt md:mr-2"></i> <span class="hidden md:inline">Tải lên</span></button>
+                </div>
+            </header>
+    
+            <div class="flex-1 overflow-y-auto p-6 bg-white dark:bg-gray-900">
+                <div id="currentFilterLabel" class="text-xl font-bold text-primary dark:text-white mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Tất cả tài liệu</div>
+                <div id="fileGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    </div>
+            </div>
         </div>
     </main>
 
     <div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center z-50 backdrop-blur-sm">
-        <div class="bg-industrial-800 w-full max-w-md rounded-lg shadow-2xl border border-gray-600">
-            <div class="p-4 border-b border-gray-700 flex justify-between items-center metallic-bg rounded-t-lg">
-                <h3 class="text-lg font-bold text-safety-orange"><i class="fas fa-upload"></i> Tải tài liệu lên</h3>
-                <button onclick="closeUploadModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+        <div class="bg-white dark:bg-gray-800 w-full max-w-md rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center metallic-bg rounded-t-lg">
+                <h3 class="text-lg font-bold text-secondary"><i class="fas fa-upload"></i> Tải tài liệu lên</h3>
+                <button onclick="closeUploadModal()" class="text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-white"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-6">
                 <form id="uploadForm">
                     <div class="mb-4">
-                        <label class="block text-sm font-bold mb-2 text-tech-blue">Loại tài liệu</label>
-                        <select id="categorySelect" class="w-full bg-industrial-900 border border-gray-600 text-white rounded p-2 focus:border-safety-orange outline-none">
+                        <label class="block text-sm font-bold mb-2 text-primary dark:text-white">Loại tài liệu</label>
+                        <select id="categorySelect" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded p-2 focus:border-secondary outline-none">
                             <optgroup label="Sản phẩm">
                                 <option value="Washer">Washer (Long đen)</option>
                                 <option value="Bolt">Bolt (Bulong)</option>
@@ -131,15 +158,15 @@
                         </select>
                     </div>
                     <div class="mb-6">
-                        <label class="block text-sm font-bold mb-2 text-tech-blue">Chọn File (PDF)</label>
-                        <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center hover:border-safety-orange transition bg-industrial-900 cursor-pointer relative">
+                        <label class="block text-sm font-bold mb-2 text-primary dark:text-white">Chọn File (PDF)</label>
+                        <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-secondary transition bg-gray-50 dark:bg-gray-700 cursor-pointer relative">
                             <input type="file" id="pdfFile" name="pdfFile" accept=".pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" required>
                             <i class="fas fa-file-pdf text-4xl text-gray-500 mb-2"></i>
                             <p class="text-sm text-gray-400">Kéo thả hoặc click để chọn</p>
-                            <p id="fileNameDisplay" class="text-xs text-safety-orange mt-2 font-bold"></p>
+                            <p id="fileNameDisplay" class="text-xs text-secondary mt-2 font-bold"></p>
                         </div>
                     </div>
-                    <button type="submit" class="w-full bg-safety-orange hover:bg-orange-600 text-white font-bold py-2 rounded shadow-lg transition">
+                    <button type="submit" class="w-full bg-secondary hover:bg-orange-600 text-white font-bold py-2 rounded shadow-lg transition">
                         Xác nhận lưu
                     </button>
                 </form>
@@ -147,21 +174,21 @@
         </div>
     </div>
     <div id="editModal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center z-50 backdrop-blur-sm">
-        <div class="bg-industrial-800 w-full max-w-md rounded-lg shadow-2xl border border-gray-600">
-            <div class="p-4 border-b border-gray-700 flex justify-between items-center metallic-bg rounded-t-lg">
-                <h3 class="text-lg font-bold text-tech-blue"><i class="fas fa-edit"></i> Chỉnh sửa thông tin</h3>
-                <button onclick="closeEditModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+        <div class="bg-white dark:bg-gray-800 w-full max-w-md rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center metallic-bg rounded-t-lg">
+                <h3 class="text-lg font-bold text-primary dark:text-white"><i class="fas fa-edit"></i> Chỉnh sửa thông tin</h3>
+                <button onclick="closeEditModal()" class="text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-white"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-6">
                 <form id="editForm">
                     <input type="hidden" id="editFileId"> <div class="mb-4">
-                        <label class="block text-sm font-bold mb-2 text-gray-400">Tên tài liệu mới</label>
-                        <input type="text" id="editFileName" class="w-full bg-industrial-900 border border-gray-600 text-white rounded p-2 focus:border-tech-blue outline-none" required>
+                        <label class="block text-sm font-bold mb-2 text-primary dark:text-white">Tên tài liệu mới</label>
+                        <input type="text" id="editFileName" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded p-2 focus:border-secondary outline-none" required>
                     </div>
 
                     <div class="mb-6">
-                        <label class="block text-sm font-bold mb-2 text-gray-400">Danh mục</label>
-                        <select id="editFileCategory" class="w-full bg-industrial-900 border border-gray-600 text-white rounded p-2 focus:border-tech-blue outline-none">
+                        <label class="block text-sm font-bold mb-2 text-primary dark:text-white">Danh mục</label>
+                        <select id="editFileCategory" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded p-2 focus:border-secondary outline-none">
                             <optgroup label="Sản phẩm">
                                 <option value="Washer">Washer (Long đen)</option>
                                 <option value="Bolt">Bolt (Bulong)</option>
@@ -176,7 +203,7 @@
                         </select>
                     </div>
 
-                    <button type="submit" class="w-full bg-tech-blue hover:bg-blue-600 text-white font-bold py-2 rounded shadow-lg transition">
+                    <button type="submit" class="w-full bg-primary hover:bg-blue-900 text-white font-bold py-2 rounded shadow-lg transition">
                         Lưu thay đổi
                     </button>
                 </form>
@@ -184,15 +211,183 @@
         </div>
     </div>
     <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-90 hidden z-50 flex-col">
-        <div class="h-12 bg-industrial-800 flex justify-between items-center px-4 border-b border-gray-700">
-            <span id="previewTitle" class="text-white font-bold truncate">Xem trước</span>
+        <div class="h-12 bg-white dark:bg-gray-800 flex justify-between items-center px-4 border-b border-gray-200 dark:border-gray-700">
+            <span id="previewTitle" class="text-primary dark:text-white font-bold truncate">Xem trước</span>
             <button onclick="closePreviewModal()" class="text-red-500 hover:text-red-400 text-2xl"><i class="fas fa-times-circle"></i></button>
         </div>
-        <div class="flex-1 bg-gray-900 p-4 h-full">
-            <iframe id="pdfPreviewFrame" src="" class="w-full h-full rounded border border-gray-700"></iframe>
+        <div class="flex-1 bg-gray-900 p-4 h-full overflow-hidden relative">
+            <iframe id="pdfPreviewFrame" src="" class="w-full h-full rounded border border-gray-700 hidden md:block"></iframe>
+            <div id="mobilePdfViewer" class="w-full h-full overflow-y-auto hidden rounded border border-gray-700 bg-gray-800 flex flex-col items-center p-2 gap-4"></div>
+            
+            <!-- Toolbar cho Mobile (Vẽ/Note) -->
+            <div id="mobileTools" class="hidden md:hidden fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-industrial-800 rounded-full shadow-2xl border border-gray-600 p-2 flex gap-3 z-50">
+                <!-- Bảng cài đặt (Ẩn mặc định) -->
+                <div id="drawingSettings" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-4 bg-industrial-800 p-4 rounded-lg border border-gray-600 shadow-xl flex flex-col gap-4 hidden w-56 z-50">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-300 font-bold">Màu sắc</span>
+                        <input type="color" id="penColor" value="#ef4444" onchange="updateDrawingSettings()" class="w-10 h-10 rounded cursor-pointer border-0 p-0 bg-transparent">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between">
+                            <span class="text-sm text-gray-300 font-bold">Kích thước</span>
+                            <span id="penSizeLabel" class="text-xs text-safety-orange font-bold">3px</span>
+                        </div>
+                        <input type="range" id="penSize" min="1" max="20" value="3" oninput="updateDrawingSettings()" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-safety-orange">
+                    </div>
+                </div>
+
+                <button onclick="undo()" id="btnUndo" class="w-12 h-12 rounded-full bg-gray-700 text-white flex items-center justify-center hover:bg-gray-600 focus:outline-none border-2 border-transparent transition"><i class="fas fa-undo"></i></button>
+                <button onclick="redo()" id="btnRedo" class="w-12 h-12 rounded-full bg-gray-700 text-white flex items-center justify-center hover:bg-gray-600 focus:outline-none border-2 border-transparent transition"><i class="fas fa-redo"></i></button>
+                <button onclick="toggleDrawingSettings()" id="btnSettings" class="w-12 h-12 rounded-full bg-gray-700 text-white flex items-center justify-center hover:bg-gray-600 focus:outline-none border-2 border-transparent transition"><i class="fas fa-sliders-h"></i></button>
+                <button onclick="setTool(null)" id="btnHand" class="w-12 h-12 rounded-full bg-gray-700 text-tech-blue flex items-center justify-center hover:bg-gray-600 focus:outline-none border-2 border-transparent transition"><i class="fas fa-hand-pointer"></i></button>
+                <button onclick="setTool('pen')" id="btnPen" class="w-12 h-12 rounded-full bg-gray-700 text-white flex items-center justify-center hover:bg-gray-600 focus:outline-none border-2 border-transparent transition"><i class="fas fa-pen"></i></button>
+                <button onclick="setTool('highlight')" id="btnHighlight" class="w-12 h-12 rounded-full bg-gray-700 text-yellow-400 flex items-center justify-center hover:bg-gray-600 focus:outline-none border-2 border-transparent transition"><i class="fas fa-highlighter"></i></button>
+                <button onclick="setTool('eraser')" id="btnEraser" class="w-12 h-12 rounded-full bg-gray-700 text-red-500 flex items-center justify-center hover:bg-gray-600 focus:outline-none border-2 border-transparent transition"><i class="fas fa-eraser"></i></button>
+            </div>
+        </div>
+    </div>
+    <div id="converterModal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 w-full max-w-sm rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center metallic-bg rounded-t-lg">
+                <h3 class="text-lg font-bold text-primary dark:text-white"><i class="fas fa-exchange-alt"></i> Chuyển đổi đơn vị</h3>
+                <button onclick="closeConverterModal()" class="text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 flex flex-col gap-4">
+                <div class="flex justify-between items-center bg-gray-100 dark:bg-gray-700 p-2 rounded-lg">
+                    <span id="unitLabelFrom" class="font-bold text-primary dark:text-white w-16 text-center">INCH</span>
+                    <button onclick="swapUnits()" class="text-secondary hover:text-orange-400 transition transform hover:rotate-180 p-2"><i class="fas fa-arrow-right"></i></button>
+                    <span id="unitLabelTo" class="font-bold text-primary dark:text-white w-16 text-center">MM</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-500 dark:text-gray-400">Giá trị nhập</label>
+                    <input type="number" id="convertInput" oninput="performConversion()" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded p-2 focus:border-secondary outline-none text-lg font-bold" placeholder="0.00">
+                </div>
+                <div id="fractionContainer">
+                    <label class="block text-xs font-bold mb-1 text-gray-500 dark:text-gray-400">Chọn kích thước (Phân số)</label>
+                    <select id="fractionInput" onchange="convertFraction()" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded p-2 focus:border-secondary outline-none text-lg font-bold">
+                        <option value="">-- Chọn --</option>
+                        <option value="1/2">1/2</option>
+                        <option value="3/4">3/4</option>
+                        <option value="1/8">1/8</option>
+                        <option value="3/8">3/8</option>
+                        <option value="5/8">5/8</option>
+                        <option value="7/8">7/8</option>
+                        <option value="1/16">1/16</option>
+                        <option value="3/16">3/16</option>
+                        <option value="5/16">5/16</option>
+                        <option value="7/16">7/16</option>
+                    </select>
+                </div>
+                <div class="text-center">
+                    <i class="fas fa-arrow-down text-gray-400"></i>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-500 dark:text-gray-400">Kết quả</label>
+                    <div id="convertResult" class="w-full bg-gray-200 dark:bg-gray-600 text-primary dark:text-white rounded p-3 text-xl font-bold text-center select-all">0.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="calculatorModal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 w-full max-w-lg rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col max-h-[90vh]">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center metallic-bg rounded-t-lg flex-shrink-0">
+                <h3 class="text-lg font-bold text-primary dark:text-white"><i class="fas fa-weight-hanging mr-2"></i>Tính khối lượng & Phôi</h3>
+                <button onclick="closeCalculatorModal()" class="text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-0 h-[600px]">
+                <iframe src="cal.alpha.html" class="w-full h-full border-0 rounded-b-lg"></iframe>
+            </div>
+        </div>
+    </div>
+    <div id="hardnessModal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 w-full max-w-sm rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center metallic-bg rounded-t-lg">
+                <h3 class="text-lg font-bold text-primary dark:text-white"><i class="fas fa-gem"></i> Chuyển đổi độ cứng</h3>
+                <button onclick="closeHardnessModal()" class="text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 flex flex-col gap-4">
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-gray-500 dark:text-gray-400">Nhập giá trị</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="hardnessInput" oninput="convertHardness()" class="flex-1 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded p-2 focus:border-secondary outline-none text-lg font-bold" placeholder="0">
+                        <select id="hardnessUnit" onchange="convertHardness()" class="w-24 bg-gray-100 dark:bg-gray-600 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded p-2 focus:border-secondary outline-none font-bold">
+                            <option value="hrc">HRC</option>
+                            <option value="hb">HB</option>
+                            <option value="hv">HV</option>
+                            <option value="hrb">HRB</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded text-center"><div class="text-xs text-gray-500 dark:text-gray-400 font-bold">HRC</div><div id="resHRC" class="text-lg font-bold text-primary dark:text-white">-</div></div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded text-center"><div class="text-xs text-gray-500 dark:text-gray-400 font-bold">HB</div><div id="resHB" class="text-lg font-bold text-primary dark:text-white">-</div></div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded text-center"><div class="text-xs text-gray-500 dark:text-gray-400 font-bold">HV</div><div id="resHV" class="text-lg font-bold text-primary dark:text-white">-</div></div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded text-center"><div class="text-xs text-gray-500 dark:text-gray-400 font-bold">HRB</div><div id="resHRB" class="text-lg font-bold text-primary dark:text-white">-</div></div>
+                </div>
+                <div class="text-center mt-2">
+                    <p class="text-[10px] text-gray-400 italic">Giá trị mang tính chất tham khảo (ASTM E140)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="toast-container" class="fixed top-5 right-5 z-[9999] flex flex-col gap-3">
+    </div>
+
+    <!-- Chat Box với AI đọc PDF -->
+    <div id="chatBox" class="fixed bottom-20 right-6 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col hidden z-50 max-h-[600px]">
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-primary dark:bg-gray-800 rounded-t-lg">
+            <div class="flex-1">
+                <h3 class="text-lg font-bold text-white"><i class="fas fa-robot mr-2"></i>AI Trợ lý PDF</h3>
+                <p class="text-xs text-gray-200">Đọc và trả lời từ PDF</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div id="requestCountBadge" class="bg-secondary/80 hover:bg-secondary text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 cursor-default" title="Request API hôm nay: Đã dùng / Giới hạn (Còn lại)">
+                    <i class="fas fa-chart-line text-xs"></i>
+                    <span class="text-gray-200">Đã dùng:</span>
+                    <span id="requestCount" class="font-bold">0</span>
+                    <span class="text-gray-300">/</span>
+                    <span id="requestLimit" class="font-bold">1500</span>
+                    <span class="text-gray-200 ml-1">|</span>
+                    <span class="text-gray-200">Còn:</span>
+                    <span id="remainingRequests" class="font-bold">1500</span>
+                </div>
+                <button onclick="toggleChatBox()" class="text-white hover:text-gray-300"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-900 min-h-[400px] max-h-[450px]">
+            <div class="flex items-start gap-2">
+                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-white text-sm"></i>
+                </div>
+                <div class="flex-1 bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                    <p class="text-sm text-primary dark:text-white">Xin chào! Tôi là AI trợ lý của ALPHA LIBRARY. Tôi có thể đọc và phân tích nội dung từ các PDF bạn đã tải lên, sau đó trả lời các câu hỏi của bạn. Bạn muốn hỏi gì về các PDF?</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-b-lg">
+            <div class="mb-2">
+                <label class="text-xs text-gray-500 dark:text-gray-400">Hỏi về file cụ thể (tùy chọn):</label>
+                <select id="chatFileSelect" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded px-2 py-1 text-xs mb-2">
+                    <option value="">Tất cả PDF</option>
+                </select>
+            </div>
+            <form id="chatForm" onsubmit="sendChatMessage(event)" class="flex gap-2">
+                <input type="text" id="chatInput" placeholder="Nhập câu hỏi về PDF..." class="flex-1 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-primary dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-secondary" required>
+                <button type="submit" id="chatSendBtn" class="bg-secondary hover:bg-orange-600 text-white px-4 py-2 rounded-lg shadow transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <!-- Chat Box Toggle Button -->
+    <button id="chatToggleBtn" onclick="toggleChatBox()" class="fixed bottom-6 right-6 w-14 h-14 bg-secondary hover:bg-orange-600 text-white rounded-full shadow-2xl flex items-center justify-center z-40 transition-transform hover:scale-110">
+        <i class="fas fa-comments text-xl"></i>
+        <span id="chatNotification" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full hidden flex items-center justify-center text-xs font-bold">!</span>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js" defer></script>
 </body>
 </html>

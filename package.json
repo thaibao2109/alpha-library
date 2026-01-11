@@ -11,10 +11,14 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "multer": "^2.0.2",
+    "openai": "^6.16.0",
     "pdf-merger-js": "^4.2.1",
-    "sqlite3": "^5.1.7"
+    "pdf-parse": "^1.1.1",
+    "sqlite3": "^5.1.7",
+    "xlsx": "^0.18.5"
   }
 }
